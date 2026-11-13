@@ -1,6 +1,7 @@
 class Environment:
     def __init__(self, size=20):
         self.size = size
+        self.safe_zone = (18, 1)
         self.grid =[[0] * size for _ in range(size)]
         self.add_walls()
 

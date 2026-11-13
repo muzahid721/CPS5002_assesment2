@@ -2,6 +2,8 @@ import tkinter as tk
 import random
 from environment import Environment
 from agents import John, T800, T1000
+from pathfinding import bfs
+
 
 CELL = 30 #every cell size
 
@@ -17,7 +19,12 @@ def draw():
     canvas.delete("all")
     for y in range(env.size):
         for x in range(env.size):
-            color = "grey" if env.grid[y][x] == 1 else "white"
+            if env.grid[y][x] == 1:
+                color = "grey"
+            elif (x, y) == env.safe_zone:
+                color = "light green" 
+            else:
+                color = "white"
             canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL, (y + 1) * CELL, fill=color, outline="lightgrey")
 
 
@@ -28,9 +35,20 @@ def draw():
         canvas.create_text(cx, cy, text=a.label, fill="white")
 
 def step():
-    for a in agents:
-        dx, dy = random.choice([(0, 1), (0, -1), (1, 0), (-1, 0)])
+    john, t800, t1000 = agents
+
+    if (john.x, john.y) == env.safe_zone:
+        print("John reached the safe zone!")
+        return
+
+    path = bfs(env, (john.x, john.y), env.safe_zone)
+    if path:
+        john.x, john.y = path[0]
+
+    for a in (t800, t1000):
+        dx, dy = random.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
         a.move(dx, dy, env)
+
     draw()
     root.after(300, step)
 
