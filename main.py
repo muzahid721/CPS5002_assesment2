@@ -4,8 +4,9 @@ from environment import Environment
 from agents import John, T800, T1000
 from pathfinding import bfs
 
-
-CELL = 30 #every cell size
+CELL = 30
+MAX_STEPS = 150
+step_count = 0
 
 env = Environment(20)
 agents = [John(1, 18), T800(2, 17), T1000(17, 6)]
@@ -15,6 +16,7 @@ root.title("Terminator Simulation")
 canvas = tk.Canvas(root, width=env.size * CELL, height=env.size * CELL)
 canvas.pack()
 
+
 def draw():
     canvas.delete("all")
     for y in range(env.size):
@@ -22,11 +24,11 @@ def draw():
             if env.grid[y][x] == 1:
                 color = "grey"
             elif (x, y) == env.safe_zone:
-                color = "light green" 
+                color = "light green"
             else:
                 color = "white"
-            canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL, (y + 1) * CELL, fill=color, outline="lightgrey")
-
+            canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL,
+                                    (y + 1) * CELL, fill=color, outline="lightgrey")
 
     for a in agents:
         cx = a.x * CELL + CELL // 2
@@ -35,14 +37,26 @@ def draw():
         canvas.create_text(cx, cy, text=a.label, fill="white")
         canvas.create_text(cx, cy + 20, text=str(a.health), fill="black")
 
+
+def end_simulation(message):
+    print(message)
+    draw()
+    root.after(2000, root.destroy)
+
+
 def step():
+    global step_count
+    step_count += 1
     john, t800, t1000 = agents
 
+    if step_count > MAX_STEPS:
+        end_simulation(f"Time limit reached after {MAX_STEPS} steps. John survived.")
+        return
     if john.health <= 0:
-        print("John was eliminated!")
+        end_simulation(f"John was eliminated at step {step_count}.")
         return
     if (john.x, john.y) == env.safe_zone:
-        print("John reached the safe zone!")
+        end_simulation(f"John reached the safe zone at step {step_count}.")
         return
 
     target = john.decide(env, t1000, t800)
@@ -60,6 +74,9 @@ def step():
     if distance == 1:
         john.health -= 20
         print(f"T-1000 hit John! John health: {john.health}")
+
+    print(f"step {step_count}: John ({john.x},{john.y}) {john.state} | "
+          f"T-1000 ({t1000.x},{t1000.y}) | distance {distance}")
 
     draw()
     root.after(300, step)
