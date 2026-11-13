@@ -1,4 +1,5 @@
 import tkinter as tk
+import random
 from environment import Environment
 from agents import John, T800, T1000
 
@@ -26,7 +27,15 @@ def draw():
         canvas.create_oval(cx - 12, cy - 12, cx + 12, cy + 12, fill=a.colour)
         canvas.create_text(cx, cy, text=a.label, fill="white")
 
+def step():
+    for a in agents:
+        dx, dy = random.choice([(0, 1), (0, -1), (1, 0), (-1, 0)])
+        a.move(dx, dy, env)
+    draw()
+    root.after(300, step)
 
+
+step()
 draw()
 root.mainloop()
 
