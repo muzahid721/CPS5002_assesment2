@@ -1,3 +1,6 @@
+from pathfinding import bfs
+
+
 class Agent:
     def __init__(self, name, label, x, y, colour, health=100):
         self.name = name
@@ -16,15 +19,48 @@ class Agent:
             return True
         return False
 
+
 class John(Agent):
     def __init__(self, x, y):
-        super().__init__("John Connor", "J", x, y, "blue")
+        super().__init__("John Connor", "J", x, y, "dodger blue")
+        self.state = "ESCAPE"
+
+    def decide(self, env, t1000, t800):
+        old_state = self.state
+        dist = abs(self.x - t1000.x) + abs(self.y - t1000.y)
+        target = None
+
+        if dist <= 6:
+            self.state = "FLEE"
+            best_score = -999
+            for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
+                nx, ny = self.x + dx, self.y + dy
+                if not env.is_walkable(nx, ny):
+                    continue
+                if (nx, ny) in [(t1000.x, t1000.y), (t800.x, t800.y)]:
+                    continue
+                d_threat = abs(nx - t1000.x) + abs(ny - t1000.y)
+                d_goal = abs(nx - env.safe_zone[0]) + abs(ny - env.safe_zone[1])
+                score = 2 * d_threat - 0.4 * d_goal
+                if score > best_score:
+                    best_score = score
+                    target = (nx, ny)
+        else:
+            self.state = "ESCAPE"
+            path = bfs(env, (self.x, self.y), env.safe_zone)
+            if path:
+                target = path[0]
+
+        if self.state != old_state:
+            print(f"John: {old_state} -> {self.state} (T-1000 distance {dist})")
+        return target
 
 
 class T800(Agent):
     def __init__(self, x, y):
-        super().__init__("T-800", "T8", x, y, "green")
+        super().__init__("T-800", "T8", x, y, "forest green")
+
 
 class T1000(Agent):
     def __init__(self, x, y):
-        super().__init__("T-1000", "T1", x, y, "red")
+        super().__init__("T-1000", "T1", x, y, "firebrick")
