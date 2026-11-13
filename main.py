@@ -45,9 +45,9 @@ def step():
         print("John reached the safe zone!")
         return
 
-    path = bfs(env, (john.x, john.y), env.safe_zone)
-    if path:
-        john.x, john.y = path[0]
+    target = john.decide(env, t1000, t800)
+    if target:
+        john.x, john.y = target
 
     dx, dy = random.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
     t800.move(dx, dy, env)
@@ -60,13 +60,10 @@ def step():
     if distance == 1:
         john.health -= 20
         print(f"T-1000 hit John! John health: {john.health}")
-        
+
     draw()
     root.after(300, step)
 
 
 step()
-draw()
 root.mainloop()
-
-
