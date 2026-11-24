@@ -30,7 +30,8 @@ class John(Agent):
         dist = abs(self.x - t1000.x) + abs(self.y - t1000.y)
         target = None
 
-        if dist <= 6:
+        threshold = 8 if self.state == "FLEE" else 5
+        if dist <= threshold:
             self.state = "FLEE"
             best_score = -999
             for dx, dy in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]:
@@ -54,7 +55,6 @@ class John(Agent):
         if self.state != old_state:
             print(f"John: {old_state} -> {self.state} (T-1000 distance {dist})")
         return target
-
 
 class T800(Agent):
     def __init__(self, x, y):
