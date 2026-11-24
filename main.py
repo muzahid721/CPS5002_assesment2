@@ -6,7 +6,7 @@ from agents import John, T800, T1000
 from pathfinding import bfs
 
 CELL = 30
-MAX_STEPS = 50
+MAX_STEPS = 5000
 step_count = 0
 
 env = Environment(20)
