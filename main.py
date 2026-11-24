@@ -74,9 +74,9 @@ def step():
         t1000.health -= 25
         print(f"T-800 hit T-1000! T-1000 health: {t1000.health}")
 
-    path = bfs(env, (t1000.x, t1000.y), (john.x, john.y))
-    if path and len(path) > 1 and path[0] != (t800.x, t800.y):
-        t1000.x, t1000.y = path[0]
+    target = t1000.decide(env, john, t800)
+    if target:
+        t1000.x, t1000.y = target
 
     distance = abs(t1000.x - john.x) + abs(t1000.y - john.y)
     if distance == 1:

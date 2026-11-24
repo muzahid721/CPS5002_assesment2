@@ -78,3 +78,17 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", "T1", x, y, "firebrick")
+
+    def decide(self, env, john, t800):
+        best, best_key = None, None
+        for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
+            nx, ny = self.x + dx, self.y + dy
+            if not env.is_walkable(nx, ny) or (nx, ny) == (t800.x, t800.y):
+                continue
+            path = bfs(env, (nx, ny), (john.x, john.y))
+            if path is None:
+                continue
+            key = (len(path), max(abs(nx - john.x), abs(ny - john.y)))
+            if best_key is None or key < best_key:
+                best, best_key = (nx, ny), key
+        return best

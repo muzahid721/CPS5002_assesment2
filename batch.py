@@ -39,9 +39,9 @@ def run(seed, max_steps=5000):
         if abs(t800.x - t1000.x) + abs(t800.y - t1000.y) == 1:
             t1000.health -= 25
 
-        path = bfs(env, (t1000.x, t1000.y), (john.x, john.y))
-        if path and len(path) > 1 and path[0] != (t800.x, t800.y):
-            t1000.x, t1000.y = path[0]
+        target = t1000.decide(env, john, t800)
+        if target:
+            t1000.x, t1000.y = target
 
         if abs(t1000.x - john.x) + abs(t1000.y - john.y) == 1:
             john.health -= 20
