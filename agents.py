@@ -59,7 +59,20 @@ class John(Agent):
 class T800(Agent):
     def __init__(self, x, y):
         super().__init__("T-800", "T8", x, y, "forest green")
+        self.state = "FOLLOW"
 
+    def decide(self, env, john, t1000):
+        d_t = abs(self.x - t1000.x) + abs(self.y - t1000.y)
+        d_j = abs(self.x - john.x) + abs(self.y - john.y)
+        if d_t <= 8:
+            self.state, goal = "INTERCEPT", (t1000.x, t1000.y)
+        elif d_j > 2:
+            self.state, goal = "FOLLOW", (john.x, john.y)
+        else:
+            self.state = "GUARD"
+            return None
+        path = bfs(env, (self.x, self.y), goal)
+        return path[0] if path and len(path) > 1 else None
 
 class T1000(Agent):
     def __init__(self, x, y):
