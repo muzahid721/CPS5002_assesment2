@@ -21,7 +21,7 @@ for step in range(1, 61):
     if t: john.x, john.y = t
     t = t800.decide(env, john, t1000)
     if t: t800.x, t800.y = t
-    p = bfs(env, (t1000.x, t1000.y), (john.x, john.y))
-    if p and len(p) > 1 and p[0] != (t800.x, t800.y):
-        t1000.x, t1000.y = p[0]
+    t = t1000.decide(env, john, t800)
+    if t:
+        t1000.x, t1000.y = t
     print(step, "J", (john.x, john.y), john.state, "T8", (t800.x, t800.y), t800.state, "T1", (t1000.x, t1000.y))
