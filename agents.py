@@ -74,6 +74,7 @@ class T800(Agent):
         path = bfs(env, (self.x, self.y), goal)
         return path[0] if path and len(path) > 1 else None
 
+
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", "T1", x, y, "firebrick")

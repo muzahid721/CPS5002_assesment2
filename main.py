@@ -59,9 +59,6 @@ def step():
     if t1000.health <= 0:
         end_simulation(f"T-1000 eliminated at step {step_count}.")
         return
-    if path and len(path) > 1 and path[0] != (t800.x, t800.y):
-        t1000.x, t1000.y = path[0]
-    
     if (john.x, john.y) == env.safe_zone:
         end_simulation(f"John reached the safe zone at step {step_count}.")
         return
@@ -70,7 +67,7 @@ def step():
     if target:
         john.x, john.y = target
 
-        target = t800.decide(env, john, t1000)
+    target = t800.decide(env, john, t1000)
     if target:
         t800.x, t800.y = target
     if abs(t800.x - t1000.x) + abs(t800.y - t1000.y) == 1:
@@ -78,7 +75,7 @@ def step():
         print(f"T-800 hit T-1000! T-1000 health: {t1000.health}")
 
     path = bfs(env, (t1000.x, t1000.y), (john.x, john.y))
-    if path and len(path) > 1:
+    if path and len(path) > 1 and path[0] != (t800.x, t800.y):
         t1000.x, t1000.y = path[0]
 
     distance = abs(t1000.x - john.x) + abs(t1000.y - john.y)
