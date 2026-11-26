@@ -26,6 +26,8 @@ def draw():
                 color = "grey"
             elif (x, y) == env.safe_zone:
                 color = "light green"
+            elif (x, y) in env.mud:
+                color = "tan"
             else:
                 color = "white"
             canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL,
@@ -65,7 +67,7 @@ def step():
 
     target = john.decide(env, t1000, t800)
     if target:
-        john.x, john.y = target
+        john.apply_move(target, env)
 
     target = t800.decide(env, john, t1000)
     if target:

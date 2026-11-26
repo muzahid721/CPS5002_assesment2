@@ -31,7 +31,7 @@ def run(seed, max_steps=5000):
 
         target = john.decide(env, t1000, t800)
         if target:
-            john.x, john.y = target
+            john.apply_move(target, env)
 
         target = t800.decide(env, john, t1000)
         if target:

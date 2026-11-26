@@ -4,6 +4,7 @@ class Environment:
         self.safe_zone = (18, 1)
         self.grid =[[0] * size for _ in range(size)]
         self.add_walls()
+        self.add_mud()
 
     def add_walls(self):
         # (x, y, width, height)
@@ -17,3 +18,14 @@ class Environment:
         if x < 0 or y < 0 or x >= self.size or y >= self.size:
             return False # grid is outside.
         return self.grid[y][x] == 0
+
+    def add_mud(self):
+        self.mud = set()
+        for x, y, w, h in [(1, 6, 6, 3), (10, 12, 4, 2), (15, 1, 2, 6)]:
+            for i in range(x, x + w):
+                for j in range(y, y + h):
+                    if self.grid[j][i] == 0 and (i, j) != self.safe_zone:
+                        self.mud.add((i, j))
+
+    def cost(self, x, y):
+        return 3 if (x, y) in self.mud else 1

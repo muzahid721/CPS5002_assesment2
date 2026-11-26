@@ -1,4 +1,4 @@
-from pathfinding import bfs
+from pathfinding import bfs, dijkstra
 
 
 class Agent:
@@ -24,6 +24,18 @@ class John(Agent):
     def __init__(self, x, y):
         super().__init__("John Connor", "J", x, y, "dodger blue")
         self.state = "ESCAPE"
+        self.energy = 60
+
+    def apply_move(self, target, env):
+        c = env.cost(target[0], target[1])
+        if target == (self.x, self.y):
+            self.energy = min(60, self.energy + 1)
+            return
+        if self.energy < c:
+            self.energy = min(60, self.energy + 2)  # exhausted, rests
+            return
+        self.energy -= c
+        self.x, self.y = target
 
     def decide(self, env, t1000, t800):
         old_state = self.state
@@ -48,7 +60,7 @@ class John(Agent):
                     target = (nx, ny)
         else:
             self.state = "ESCAPE"
-            path = bfs(env, (self.x, self.y), env.safe_zone)
+            path = dijkstra(env, (self.x, self.y), env.safe_zone)
             if path:
                 target = path[0]
 
