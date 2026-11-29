@@ -87,7 +87,6 @@ class T800(Agent):
         path = bfs(env, (self.x, self.y), goal)
         return path[0] if path and len(path) > 1 else None
 
-
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", "T1", x, y, "firebrick")
@@ -102,17 +101,23 @@ class T1000(Agent):
             + abs(john.y - env.safe_zone[1])
         )
 
-        if dist_john <= 2:
+        attack_score = 10 - dist_john
+        ambush_score = 6 - dist_safe
+        pursue_score = 5
+
+        if attack_score >= ambush_score and attack_score >= pursue_score:
             self.state = "ATTACK"
             goal = (john.x, john.y)
 
-        elif dist_safe <= 5:
+        elif ambush_score >= pursue_score:
             self.state = "AMBUSH"
             goal = env.safe_zone
 
         else:
             self.state = "PURSUE"
             goal = (john.x, john.y)
+
+        print(f"T1000 state: {self.state}")
 
         best, best_key = None, None
 
