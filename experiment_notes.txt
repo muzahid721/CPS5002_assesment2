@@ -1,0 +1,23 @@
+Strategy Comparison
+
+V7 Energy Terrain
+escaped 45
+eliminated 13
+t1000_destroyed 42
+time_limit 0
+
+V8 Ambush AI
+escaped 37
+eliminated 11
+t1000_destroyed 47
+time_limit 5
+
+V9 Utility AI
+escaped 45
+eliminated 13
+t1000_destroyed 42
+time_limit 0
+
+Conclusion:
+V8 increased pressure on John but introduced time-limit outcomes.
+V9 maintained baseline performance while using utility-based state selection.
