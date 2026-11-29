@@ -1,13 +1,28 @@
 import tkinter as tk
 import random
+import csv
 random.seed(42)
 from environment import Environment
 from agents import John, T800, T1000
 from pathfinding import bfs
 
+
 CELL = 30
 MAX_STEPS = 5000
 step_count = 0
+
+log_file = open("decision_log.csv", "w", newline="")
+log_writer = csv.writer(log_file)
+
+log_writer.writerow([
+    "step",
+    "john_state",
+    "t800_state",
+    "t1000_state",
+    "john_health",
+    "t1000_health",
+    "john_energy"
+])
 
 env = Environment(20)
 agents = [John(1, 18), T800(2, 17), T1000(17, 6)]
@@ -45,6 +60,7 @@ def end_simulation(message):
     print(message)
     draw()
     root.after(2000, root.destroy)
+    log_file.close()
 
 
 def step():
@@ -91,6 +107,17 @@ def step():
         f"T800 {t800.state} | "
         f"T1000 {t1000.state}"
     )
+
+    log_writer.writerow([
+        step_count,
+        john.state,
+        t800.state,
+        t1000.state,
+        john.health,
+        t1000.health,
+        john.energy
+    ])
+    
     draw()
     root.after(300, step)
 
