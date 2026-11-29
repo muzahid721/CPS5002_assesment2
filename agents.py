@@ -19,6 +19,7 @@ class Agent:
             return True
         return False
 
+        
 
 class John(Agent):
     def __init__(self, x, y):
@@ -90,17 +91,49 @@ class T800(Agent):
 class T1000(Agent):
     def __init__(self, x, y):
         super().__init__("T-1000", "T1", x, y, "firebrick")
+        self.state = "PURSUE"
 
     def decide(self, env, john, t800):
+
+        dist_john = abs(self.x - john.x) + abs(self.y - john.y)
+
+        dist_safe = (
+            abs(john.x - env.safe_zone[0])
+            + abs(john.y - env.safe_zone[1])
+        )
+
+        if dist_john <= 2:
+            self.state = "ATTACK"
+            goal = (john.x, john.y)
+
+        elif dist_safe <= 5:
+            self.state = "AMBUSH"
+            goal = env.safe_zone
+
+        else:
+            self.state = "PURSUE"
+            goal = (john.x, john.y)
+
         best, best_key = None, None
+
         for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
             nx, ny = self.x + dx, self.y + dy
-            if not env.is_walkable(nx, ny) or (nx, ny) == (t800.x, t800.y):
+
+            if not env.is_walkable(nx, ny):
                 continue
-            path = bfs(env, (nx, ny), (john.x, john.y))
+
+            if (nx, ny) == (t800.x, t800.y):
+                continue
+
+            path = bfs(env, (nx, ny), goal)
+
             if path is None:
                 continue
-            key = (len(path), max(abs(nx - john.x), abs(ny - john.y)))
+
+            key = (len(path), max(abs(nx - goal[0]), abs(ny - goal[1])))
+
             if best_key is None or key < best_key:
-                best, best_key = (nx, ny), key
+                best = (nx, ny)
+                best_key = key
+
         return best

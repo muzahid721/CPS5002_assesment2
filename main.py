@@ -85,9 +85,12 @@ def step():
         john.health -= 20
         print(f"T-1000 hit John! John health: {john.health}")
 
-    print(f"step {step_count}: John ({john.x},{john.y}) {john.state} | "
-          f"T-1000 ({t1000.x},{t1000.y}) | distance {distance}")
-
+    print(
+        f"step {step_count}: "
+        f"John {john.state} | "
+        f"T800 {t800.state} | "
+        f"T1000 {t1000.state}"
+    )
     draw()
     root.after(300, step)
 
