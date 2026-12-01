@@ -1,27 +1,34 @@
-import random
-from environment import Environment
-from agents import John, T800, T1000
-from pathfinding import bfs
+"""Step-by-step trace of a REAL simulation run (same engine as main.py and batch.py).
 
-random.seed(7)
-env = Environment(20)
+python trace.py                     -> seed 7, up to 60 steps
+python trace.py 12 80               -> seed 12, up to 80 steps
+python trace.py 7 60 --strategy chase
+python trace.py 7 60 --out trace_seed7.txt   (also saves the trace, useful as report evidence)
+"""
+import argparse
+import sys
 
-def free():
-    while True:
-        x, y = random.randrange(20), random.randrange(20)
-        if env.is_walkable(x, y) and (x, y) != env.safe_zone:
-            return x, y
+from simulation import Simulation
 
-john = John(*free()); t800 = T800(*free()); t1000 = T1000(*free())
-while abs(john.x - t1000.x) + abs(john.y - t1000.y) < 8:
-    t1000.x, t1000.y = free()
+p = argparse.ArgumentParser()
+p.add_argument("seed", nargs="?", type=int, default=7)
+p.add_argument("steps", nargs="?", type=int, default=60)
+p.add_argument("--strategy", default="utility", choices=["utility", "chase"])
+p.add_argument("--energy", type=int, default=60)
+p.add_argument("--out")
+args = p.parse_args()
 
-for step in range(1, 61):
-    t = john.decide(env, t1000, t800)
-    if t: john.x, john.y = t
-    t = t800.decide(env, john, t1000)
-    if t: t800.x, t800.y = t
-    t = t1000.decide(env, john, t800)
-    if t:
-        t1000.x, t1000.y = t
-    print(step, "J", (john.x, john.y), john.state, "T8", (t800.x, t800.y), t800.state, "T1", (t1000.x, t1000.y))
+sim = Simulation(seed=args.seed, john_energy=args.energy, t1000_strategy=args.strategy,
+                 max_steps=args.steps, verbose=True)
+
+if args.out:
+    import io
+    from contextlib import redirect_stdout
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        sim.run()
+    text = buf.getvalue()
+    open(args.out, "w").write(text)
+    sys.stdout.write(text)
+else:
+    sim.run()

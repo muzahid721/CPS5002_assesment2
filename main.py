@@ -1,126 +1,73 @@
-import tkinter as tk
-import random
-import csv
-random.seed(42)
-from environment import Environment
-from agents import John, T800, T1000
-from pathfinding import bfs
+"""GUI simulation.   python main.py [seed] [--strategy utility|chase] [--energy N]
 
+Uses the same Simulation engine as batch.py and trace.py, so what you see here is exactly
+what the experiments measure. The decision log is written to decision_log.csv at the end.
+"""
+import argparse
+import tkinter as tk
+
+from simulation import Simulation
 
 CELL = 30
-MAX_STEPS = 5000
-step_count = 0
-
-log_file = open("decision_log.csv", "w", newline="")
-log_writer = csv.writer(log_file)
-
-log_writer.writerow([
-    "step",
-    "john_state",
-    "t800_state",
-    "t1000_state",
-    "john_health",
-    "t1000_health",
-    "john_energy"
-])
-
-env = Environment(20)
-agents = [John(1, 18), T800(2, 17), T1000(17, 6)]
-
-root = tk.Tk()
-root.title("Terminator Simulation")
-canvas = tk.Canvas(root, width=env.size * CELL, height=env.size * CELL)
-canvas.pack()
+DELAY_MS = 300
 
 
-def draw():
-    canvas.delete("all")
-    for y in range(env.size):
-        for x in range(env.size):
-            if env.grid[y][x] == 1:
-                color = "grey"
-            elif (x, y) == env.safe_zone:
-                color = "light green"
-            elif (x, y) in env.mud:
-                color = "tan"
-            else:
-                color = "white"
-            canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL,
-                                    (y + 1) * CELL, fill=color, outline="lightgrey")
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("seed", nargs="?", type=int, default=7)
+    p.add_argument("--strategy", default="utility", choices=["utility", "chase"])
+    p.add_argument("--energy", type=int, default=60)
+    args = p.parse_args()
 
-    for a in agents:
-        cx = a.x * CELL + CELL // 2
-        cy = a.y * CELL + CELL // 2
-        canvas.create_oval(cx - 12, cy - 12, cx + 12, cy + 12, fill=a.colour)
-        canvas.create_text(cx, cy, text=a.label, fill="white")
-        canvas.create_text(cx, cy + 20, text=str(a.health), fill="black")
+    sim = Simulation(seed=args.seed, john_energy=args.energy,
+                     t1000_strategy=args.strategy, verbose=True)
+    env = sim.env
 
+    root = tk.Tk()
+    root.title(f"Terminator Simulation (seed {args.seed}, T-1000 strategy: {args.strategy})")
+    canvas = tk.Canvas(root, width=env.size * CELL, height=env.size * CELL)
+    canvas.pack()
+    status = tk.Label(root, text="", font=("Consolas", 10), anchor="w")
+    status.pack(fill="x")
 
-def end_simulation(message):
-    print(message)
+    def draw():
+        canvas.delete("all")
+        for y in range(env.size):
+            for x in range(env.size):
+                if env.grid[y][x] == 1:
+                    color = "grey"
+                elif (x, y) == env.safe_zone:
+                    color = "light green"
+                elif (x, y) in env.mud:
+                    color = "tan"
+                else:
+                    color = "white"
+                canvas.create_rectangle(x * CELL, y * CELL, (x + 1) * CELL, (y + 1) * CELL,
+                                        fill=color, outline="lightgrey")
+        for a in sim.agents:
+            cx, cy = a.x * CELL + CELL // 2, a.y * CELL + CELL // 2
+            canvas.create_oval(cx - 12, cy - 12, cx + 12, cy + 12,
+                               fill=a.colour if a.alive else "black")
+            canvas.create_text(cx, cy, text=a.label, fill="white")
+            canvas.create_text(cx, cy + 20, text=str(a.health), fill="black")
+        j = sim.john
+        status.config(text=f"step {sim.step_count} | John {j.state} energy {j.energy}/{j.max_energy} | "
+                           f"T-800 {sim.t800.state} | T-1000 {sim.t1000.state}")
+
+    def tick():
+        sim.step()
+        draw()
+        if sim.result:
+            sim.write_log("decision_log.csv")
+            status.config(text=f"RESULT: {sim.result} after {sim.step_count} steps")
+            root.after(3000, root.destroy)
+        else:
+            root.after(DELAY_MS, tick)
+
     draw()
-    root.after(2000, root.destroy)
-    log_file.close()
+    root.after(DELAY_MS, tick)
+    root.mainloop()
 
 
-def step():
-    global step_count
-    step_count += 1
-    john, t800, t1000 = agents
-
-    if step_count > MAX_STEPS:
-        end_simulation(f"Time limit reached after {MAX_STEPS} steps. John survived.")
-        return
-    if john.health <= 0:
-        end_simulation(f"John was eliminated at step {step_count}.")
-        return
-    if t1000.health <= 0:
-        end_simulation(f"T-1000 eliminated at step {step_count}.")
-        return
-    if (john.x, john.y) == env.safe_zone:
-        end_simulation(f"John reached the safe zone at step {step_count}.")
-        return
-
-    target = john.decide(env, t1000, t800)
-    if target:
-        john.apply_move(target, env)
-
-    target = t800.decide(env, john, t1000)
-    if target:
-        t800.x, t800.y = target
-    if abs(t800.x - t1000.x) + abs(t800.y - t1000.y) == 1:
-        t1000.health -= 25
-        print(f"T-800 hit T-1000! T-1000 health: {t1000.health}")
-
-    target = t1000.decide(env, john, t800)
-    if target:
-        t1000.x, t1000.y = target
-
-    distance = abs(t1000.x - john.x) + abs(t1000.y - john.y)
-    if distance == 1:
-        john.health -= 20
-        print(f"T-1000 hit John! John health: {john.health}")
-
-    print(
-        f"step {step_count}: "
-        f"John {john.state} | "
-        f"T800 {t800.state} | "
-        f"T1000 {t1000.state}"
-    )
-
-    log_writer.writerow([
-        step_count,
-        john.state,
-        t800.state,
-        t1000.state,
-        john.health,
-        t1000.health,
-        john.energy
-    ])
-    
-    draw()
-    root.after(300, step)
-
-
-step()
-root.mainloop()
+if __name__ == "__main__":
+    main()

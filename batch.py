@@ -1,60 +1,86 @@
-import random, csv
-from environment import Environment
-from agents import John, T800, T1000
-from pathfinding import bfs
+"""Batch experiments.
+
+python batch.py                    -> 100 seeds, default config, writes batch_results.csv
+python batch.py --compare          -> also compares configurations on the SAME 100 seeds,
+                                      writes comparison_results.csv
+python batch.py --strategy chase   -> baseline T-1000 (always chases John)
+python batch.py --energy 30        -> John with 30 max energy
+"""
+import argparse
+import csv
+from statistics import mean
+
+from simulation import Simulation
+
+RUN_FIELDS = [
+    "seed", "result", "steps", "john_health", "t800_health", "t1000_health",
+    "john_energy_end", "hits_on_john", "hits_on_t800", "hits_on_t1000",
+    "first_contact_step", "t800_intervention_step",
+    "john_distance", "john_rest_steps", "john_mud_steps",
+]
+RESULTS = ["escaped", "eliminated", "t1000_destroyed", "time_limit"]
 
 
-def run(seed, max_steps=5000):
-    random.seed(seed)
-    env = Environment(20)
+def run_seeds(seeds, strategy="utility", energy=60):
+    return [Simulation(seed=s, john_energy=energy, t1000_strategy=strategy).run() for s in seeds]
 
-    def free():
-        while True:
-            x, y = random.randrange(20), random.randrange(20)
-            if env.is_walkable(x, y) and (x, y) != env.safe_zone:
-                return x, y
 
-    john = John(*free())
-    t800 = T800(*free())
-    t1000 = T1000(*free())
-    while abs(john.x - t1000.x) + abs(john.y - t1000.y) < 8:
-        t1000.x, t1000.y = free()
+def summarise(rows):
+    out = {r: sum(1 for x in rows if x["result"] == r) for r in RESULTS}
+    out["runs"] = len(rows)
+    out["mean_steps"] = round(mean(x["steps"] for x in rows), 1)
+    out["mean_john_health"] = round(mean(x["john_health"] for x in rows), 1)
+    out["mean_t1000_health"] = round(mean(x["t1000_health"] for x in rows), 1)
+    out["mean_rest_steps"] = round(mean(x["john_rest_steps"] for x in rows), 1)
+    out["mean_hits_on_john"] = round(mean(x["hits_on_john"] for x in rows), 2)
+    return out
 
-    hits = 0
-    for step in range(1, max_steps + 1):
-        if john.health <= 0:
-            return seed, "eliminated", step, hits, john.health, t1000.health
-        if t1000.health <= 0:
-            return seed, "t1000_destroyed", step, hits, john.health, t1000.health
-        if (john.x, john.y) == env.safe_zone:
-            return seed, "escaped", step, hits, john.health, t1000.health
 
-        target = john.decide(env, t1000, t800)
-        if target:
-            john.apply_move(target, env)
+def write_rows(path, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=RUN_FIELDS)
+        w.writeheader()
+        w.writerows(rows)
 
-        target = t800.decide(env, john, t1000)
-        if target:
-            t800.x, t800.y = target
-        if abs(t800.x - t1000.x) + abs(t800.y - t1000.y) == 1:
-            t1000.health -= 25
 
-        target = t1000.decide(env, john, t800)
-        if target:
-            t1000.x, t1000.y = target
-
-        if abs(t1000.x - john.x) + abs(t1000.y - john.y) == 1:
-            john.health -= 20
-            hits += 1
-
-    return seed, "time_limit", max_steps, hits, john.health, t1000.health
+def compare(seeds):
+    configs = [
+        ("chase baseline, energy 60", "chase", 60),
+        ("utility T-1000, energy 60", "utility", 60),
+        ("utility T-1000, energy 45", "utility", 45),
+        ("utility T-1000, energy 30", "utility", 30),
+        ("utility T-1000, energy 20", "utility", 20),
+    ]
+    table = []
+    for name, strat, energy in configs:
+        s = summarise(run_seeds(seeds, strat, energy))
+        s = {"config": name, **s}
+        table.append(s)
+    fields = ["config", "runs"] + RESULTS + [
+        "mean_steps", "mean_john_health", "mean_t1000_health", "mean_rest_steps", "mean_hits_on_john"]
+    with open("comparison_results.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(table)
+    print(f"{'config':<28}" + "".join(f"{f[:10]:>12}" for f in fields[1:]))
+    for t in table:
+        print(f"{t['config']:<28}" + "".join(f"{t[f]:>12}" for f in fields[1:]))
 
 
 if __name__ == "__main__":
-    rows = [run(s) for s in range(1, 101)]
-    with open("batch_results.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["seed", "result", "steps", "hits_on_john", "john_health", "t1000_health"])
-        w.writerows(rows)
-    for r in ["escaped", "eliminated", "t1000_destroyed", "time_limit"]:
-        print(r, sum(1 for x in rows if x[1] == r))
+    p = argparse.ArgumentParser()
+    p.add_argument("--strategy", default="utility", choices=["utility", "chase"])
+    p.add_argument("--energy", type=int, default=60)
+    p.add_argument("--runs", type=int, default=100)
+    p.add_argument("--compare", action="store_true")
+    args = p.parse_args()
+
+    seeds = range(1, args.runs + 1)
+    rows = run_seeds(seeds, args.strategy, args.energy)
+    write_rows("batch_results.csv", rows)
+    print(f"{args.runs} runs, strategy={args.strategy}, energy={args.energy}")
+    for r in RESULTS:
+        print(r, sum(1 for x in rows if x["result"] == r))
+    if args.compare:
+        print()
+        compare(seeds)
