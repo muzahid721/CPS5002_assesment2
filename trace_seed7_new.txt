@@ -1,0 +1,24 @@
+step   1: J(10, 15) ESCAPE e=59 | T8(9, 12) INTERCEPT hp=100 | T1(6, 11) PURSUE  hp=100 | d=8 | T-800: FOLLOW -> INTERCEPT
+step   2: J(10, 14) ESCAPE e=58 | T8(9, 13) PROTECT   hp=100 | T1(6, 12) ATTACK  hp=100 | d=6 | T-800: INTERCEPT -> PROTECT | T-1000: PURSUE -> ATTACK
+step   3: J(11, 14) ESCAPE e=57 | T8(10, 13) PROTECT   hp=100 | T1(8, 12) ATTACK  hp=100 | d=5
+step   4: J(12, 14) FLEE   e=56 | T8(11, 13) PROTECT   hp=100 | T1(9, 12) ATTACK  hp=100 | d=5 | John: ESCAPE -> FLEE
+step   5: J(13, 14) FLEE   e=55 | T8(12, 13) PROTECT   hp=100 | T1(10, 12) ATTACK  hp=100 | d=5
+step   6: J(14, 14) FLEE   e=54 | T8(12, 14) PROTECT   hp=100 | T1(12, 12) ATTACK  hp=100 | d=4
+step   7: J(15, 14) FLEE   e=53 | T8(13, 14) PROTECT   hp=100 | T1(13, 12) ATTACK  hp=100 | d=4
+step   8: J(16, 14) FLEE   e=52 | T8(14, 14) PROTECT   hp=100 | T1(13, 13) ATTACK  hp=100 | d=4
+step   9: J(17, 14) FLEE   e=51 | T8(15, 14) PROTECT   hp=85  | T1(14, 14) ATTACK  hp=100 | d=3 | T-1000 hit T-800 (-15, hp 85)
+step  10: J(17, 13) FLEE   e=50 | T8(15, 14) PROTECT   hp=85  | T1(14, 15) ATTACK  hp=75  | d=5 | T-800 hit T-1000 (-25, hp 75)
+step  11: J(17, 12) FLEE   e=49 | T8(16, 14) PROTECT   hp=85  | T1(14, 14) ATTACK  hp=75  | d=5
+step  12: J(17, 11) FLEE   e=48 | T8(16, 13) PROTECT   hp=70  | T1(16, 14) ATTACK  hp=75  | d=4 | T-1000 hit T-800 (-15, hp 70)
+step  13: J(17, 10) FLEE   e=47 | T8(16, 13) PROTECT   hp=70  | T1(16, 15) RETREAT hp=50  | d=6 | T-800 hit T-1000 (-25, hp 50) | T-1000: ATTACK -> RETREAT
+step  14: J(17, 9) FLEE   e=46 | T8(16, 12) PROTECT   hp=70  | T1(16, 16) RETREAT hp=50  | d=8
+step  15: J(17, 8) FLEE   e=45 | T8(16, 13) INTERCEPT hp=70  | T1(16, 18) RETREAT hp=50  | d=11 | T-800: PROTECT -> INTERCEPT
+step  16: J(17, 7) ESCAPE e=44 | T8(16, 14) INTERCEPT hp=70  | T1(16, 19) RETREAT hp=50  | d=13 | John: FLEE -> ESCAPE
+step  17: J(17, 6) ESCAPE e=43 | T8(16, 15) INTERCEPT hp=70  | T1(17, 19) RETREAT hp=50  | d=13
+step  18: J(17, 5) ESCAPE e=42 | T8(16, 16) INTERCEPT hp=70  | T1(19, 19) RETREAT hp=50  | d=16
+step  19: J(17, 4) ESCAPE e=41 | T8(16, 17) INTERCEPT hp=70  | T1(19, 19) RETREAT hp=50  | d=17
+step  20: J(17, 3) ESCAPE e=40 | T8(16, 18) INTERCEPT hp=70  | T1(19, 19) RETREAT hp=50  | d=18
+step  21: J(17, 2) ESCAPE e=39 | T8(16, 19) INTERCEPT hp=70  | T1(19, 17) RETREAT hp=50  | d=17
+step  22: J(17, 1) ESCAPE e=38 | T8(16, 18) INTERCEPT hp=70  | T1(19, 16) RETREAT hp=50  | d=17
+step  23: J(18, 1) ESCAPE e=37 | T8(16, 18) INTERCEPT hp=70  | T1(19, 16) RETREAT hp=50  | d=16
+Simulation ended at step 23: escaped

@@ -1,125 +1,28 @@
-CPS5002 Assessment 2 – Terminator AI Simulation
-Overview
-This project simulates an AI-based survival scenario inspired by Terminator 2.
+# CPS5002 Assessment 2 - Terminator AI Simulation
 
-Three autonomous agents operate in a 20×20 grid world:
+A multi-agent simulation on a 20x20 grid: **John Connor** tries to reach the safe zone, the **T-800** protects him, the **T-1000** hunts him.
+All three scripts (`main.py`, `batch.py`, `trace.py`) use the same engine, `simulation.py`.
 
-John Connor (survivor)
-T-800 (protector)
-T-1000 (hunter)
-The objective is for John to reach the safe zone while avoiding the T-1000. The T-800 attempts to protect John by intercepting the threat.
+## Files
+- `environment.py` - grid, walls, mud (cost 3), safe zone, reachability check
+- `pathfinding.py` - BFS and Dijkstra (weighted), both can route around other agents
+- `agents.py` - `John`, `T800`, `T1000` (state machines and utility scoring)
+- `simulation.py` - simulation engine, combat, metrics, decision log
+- `main.py` - tkinter GUI, `batch.py` - experiments, `trace.py` - step trace, `check.py` - unit tests
 
-Features
-Environment
-20×20 grid world
-Static obstacles
-Safe zone
-Mud terrain with increased movement cost
-Pathfinding
-Breadth-First Search (BFS)
-Dijkstra Weighted Pathfinding
-Agent Behaviours
-John Connor
-States:
+## Agents
+- **John**: ESCAPE / FLEE / REST. Dijkstra route, hysteresis on FLEE, energy cost per move (mud = 3), rests when tired.
+- **T-800**: FOLLOW / GUARD / INTERCEPT / PROTECT. Moves between John and the threat, has health and can be damaged.
+- **T-1000**: utility scores choose ATTACK / PURSUE / AMBUSH / RETREAT, each with a different goal. `--strategy chase` is the baseline. It ignores mud and gets an extra move every 3rd step.
 
-ESCAPE
-FLEE
-Features:
+## Run
+- `python main.py [seed]` - GUI, writes `decision_log.csv`
+- `python batch.py [--compare] [--strategy chase] [--energy 30]` - 100 seeded runs, writes `batch_results.csv` and `comparison_results.csv`
+- `python trace.py 7 60 --out trace_seed7.txt` - trace of a real run
+- `python check.py` - unit tests
 
-Energy system
-Terrain-aware movement
-Hysteresis-based state switching
-T-800
-States:
+## Combat rules
+T-1000 hits John for 20 and the T-800 for 15 (75% chance, cooldown 1). The T-800 hits the T-1000 for 25 (85% chance). Attacks need adjacency and no agent can enter another agent's cell.
 
-FOLLOW
-GUARD
-INTERCEPT
-Features:
-
-Protects John
-Intercepts the T-1000
-Damages the T-1000 in combat
-T-1000
-States:
-
-PURSUE
-AMBUSH
-ATTACK
-Features:
-
-Utility-based decision making
-Strategic pursuit behaviour
-Safe-zone ambush behaviour
-Health System
-John starts with 100 health
-T-1000 starts with 100 health
-T-1000 deals 20 damage to John
-T-800 deals 25 damage to T-1000
-Iterative Development
-V1 – No Evasion
-Initial implementation.
-
-V2 – Stalemate Fix
-Reduced repeated stalemate situations.
-
-V3 – T-800 AI
-Added protective behaviour.
-
-V4 – Batch Testing
-Implemented 100-run simulation testing.
-
-V5 – T-1000 Pursuit Fix
-Improved hunter path selection.
-
-V6 – John Hysteresis
-Reduced rapid state switching.
-
-V7 – Energy and Terrain
-Added energy costs and weighted movement.
-
-V8 – Ambush AI
-Added PURSUE, AMBUSH and ATTACK states.
-
-V9 – Utility AI
-Added utility-based action selection.
-
-V10 – Strategy Comparison
-Compared alternative AI strategies.
-
-V11 – Decision Logging
-Added CSV decision logging.
-
-Running the GUI Simulation
-python main.py
-Running Batch Experiments
-python batch.py
-Results are saved to:
-
-batch_results.csv
-Decision Logging
-Run:
-
-python main.py
-Decision logs are saved to:
-
-decision_log.csv
-Project Structure
-CPS5002_assessment2
-│
-├── agents.py
-├── environment.py
-├── pathfinding.py
-├── main.py
-├── batch.py
-├── trace.py
-├── check.py
-├── batch_results.csv
-├── decision_log.csv
-├── experiment_notes.txt
-└── README.md
-Author
-Zahid Hossain
-
-CPS5002 Artificial Intelligence 
-St Mary's University
+## Author
+Zahid Hossain - CPS5002 Artificial Intelligence, St Mary's University
