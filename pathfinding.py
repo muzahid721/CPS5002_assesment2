@@ -2,7 +2,8 @@ import heapq
 from collections import deque
 
 
-def bfs(env, start, goal):
+def bfs(env, start, goal, blocked=None):
+    blocked = blocked or ()
     queue = deque([start])
     came_from = {start: None}
 
@@ -13,6 +14,8 @@ def bfs(env, start, goal):
         x, y = current
         for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
             nxt = (x + dx, y + dy)
+            if nxt in blocked and nxt != goal:
+                continue  # other agents are obstacles (the goal cell itself is allowed)
             if env.is_walkable(nxt[0], nxt[1]) and nxt not in came_from:
                 queue.append(nxt)
                 came_from[nxt] = current
@@ -28,7 +31,8 @@ def bfs(env, start, goal):
     path.reverse()
     return path
 
-def dijkstra(env, start, goal):
+def dijkstra(env, start, goal, blocked=None):
+    blocked = blocked or ()
     pq = [(0, start)]
     came_from = {start: None}
     cost_so_far = {start: 0}
@@ -42,6 +46,8 @@ def dijkstra(env, start, goal):
         for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
             nxt = (x + dx, y + dy)
             if not env.is_walkable(nxt[0], nxt[1]):
+                continue
+            if nxt in blocked and nxt != goal:
                 continue
             new = c + env.cost(nxt[0], nxt[1])
             if nxt not in cost_so_far or new < cost_so_far[nxt]:
